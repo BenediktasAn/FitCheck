@@ -1,0 +1,15 @@
+FROM node:22-slim AS build
+WORKDIR /app
+COPY package.json package-lock.json ./
+COPY shared/package.json shared/
+COPY api/package.json api/
+COPY client/package.json client/
+RUN npm ci --workspace shared --workspace client --include-workspace-root
+COPY shared shared
+COPY client client
+RUN npm run build -w shared && npm run build -w client
+
+FROM nginx:1.27-alpine
+COPY deploy/nginx.conf /etc/nginx/templates/default.conf.template
+COPY --from=build /app/client/dist /usr/share/nginx/html
+EXPOSE 80 443

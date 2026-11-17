@@ -1,0 +1,151 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum SessionSource {
+  SENSOR
+  CAMERA
+  MANUAL
+}
+
+enum SensorEventKind {
+  READING
+  SLOUCH
+  CONNECT
+  DISCONNECT
+}
+
+enum ActivityKind {
+  HYDRATION
+  BREAK
+  STANDING
+}
+
+model User {
+  id                   String          @id @default(uuid())
+  email                String          @unique
+  passwordHash         String          @map("password_hash")
+  displayName          String          @map("display_name")
+  workMinutes          Int             @default(50) @map("work_minutes")
+  breakMinutes         Int             @default(10) @map("break_minutes")
+  slouchThresholdCm    Int             @default(45) @map("slouch_threshold_cm")
+  slouchDurationSec    Int             @default(5) @map("slouch_duration_sec")
+  presenceMaxCm        Int             @default(110) @map("presence_max_cm")
+  idleTimeoutSec       Int             @default(60) @map("idle_timeout_sec")
+  alertCooldownSec     Int             @default(300) @map("alert_cooldown_sec")
+  cameraConsent        Boolean         @default(false) @map("camera_consent")
+  notificationsEnabled Boolean         @default(true) @map("notifications_enabled")
+  weeklyEmail          Boolean         @default(false) @map("weekly_email")
+  tzOffsetMinutes      Int             @default(0) @map("tz_offset_minutes")
+  createdAt            DateTime        @default(now()) @map("created_at")
+  sessions             WorkSession[]
+  moods                MoodEntry[]
+  sensorEvents         SensorEvent[]
+  presenceEvents       PresenceEvent[]
+  activities           ActivityLog[]
+  badges               UserBadge[]
+  reports              WeeklyReport[]
+
+  @@map("users")
+}
+
+model WorkSession {
+  id             String          @id @default(uuid())
+  userId         String          @map("user_id")
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  startedAt      DateTime        @default(now()) @map("started_at")
+  endedAt        DateTime?       @map("ended_at")
+  lastBeatAt     DateTime        @default(now()) @map("last_beat_at")
+  activeSeconds  Int             @default(0) @map("active_seconds")
+  idleSeconds    Int             @default(0) @map("idle_seconds")
+  source         SessionSource   @default(SENSOR)
+  sensorEvents   SensorEvent[]
+  presenceEvents PresenceEvent[]
+
+  @@index([userId, startedAt])
+  @@map("work_sessions")
+}
+
+model MoodEntry {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  score     Int
+  noteEnc   String?  @map("note_enc")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([userId, createdAt])
+  @@map("mood_entries")
+}
+
+model SensorEvent {
+  id          String          @id @default(uuid())
+  userId      String          @map("user_id")
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessionId   String?         @map("session_id")
+  session     WorkSession?    @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  kind        SensorEventKind
+  distanceCm  Float?          @map("distance_cm")
+  durationSec Int?            @map("duration_sec")
+  occurredAt  DateTime        @map("occurred_at")
+  createdAt   DateTime        @default(now()) @map("created_at")
+
+  @@index([userId, occurredAt])
+  @@map("sensor_events")
+}
+
+model PresenceEvent {
+  id         String        @id @default(uuid())
+  userId     String        @map("user_id")
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessionId  String?       @map("session_id")
+  session    WorkSession?  @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  present    Boolean
+  source     SessionSource
+  occurredAt DateTime      @default(now()) @map("occurred_at")
+
+  @@index([userId, occurredAt])
+  @@map("presence_events")
+}
+
+model ActivityLog {
+  id        String       @id @default(uuid())
+  userId    String       @map("user_id")
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      ActivityKind
+  points    Int
+  createdAt DateTime     @default(now()) @map("created_at")
+
+  @@index([userId, createdAt])
+  @@map("activity_logs")
+}
+
+model UserBadge {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  code      String
+  awardedAt DateTime @default(now()) @map("awarded_at")
+
+  @@unique([userId, code])
+  @@map("user_badges")
+}
+
+model WeeklyReport {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  weekStart DateTime @map("week_start") @db.Date
+  data      Json
+  emailedAt DateTime? @map("emailed_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([userId, weekStart])
+  @@map("weekly_reports")
+}
