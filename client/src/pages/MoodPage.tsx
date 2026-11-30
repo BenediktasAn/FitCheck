@@ -5,11 +5,13 @@ import { api, errorMessage } from "../lib/api";
 import { MOOD_FACES, MoodPicker } from "../components/MoodPicker";
 import { EmptyState } from "../components/Spinner";
 import { useToast } from "../context/ToastContext";
+import { useRealtime } from "../context/RealtimeContext";
 import { CHART, axisProps } from "../lib/chartTheme";
 import { timeAgo } from "../lib/format";
 
 export function MoodPage() {
   const toast = useToast();
+  const { socket } = useRealtime();
   const [score, setScore] = useState<number | null>(null);
   const [note, setNote] = useState("");
   const [entries, setEntries] = useState<MoodEntryDto[]>([]);
@@ -27,7 +29,8 @@ export function MoodPage() {
     setBusy(true);
     try {
       await api.addMood({ score, note: note.trim() || undefined });
-      toast("success", "Mood saved: +3 points", score <= 2 ? "Thanks for sharing. Consider a short break away from the screen." : "Thanks for checking in.");
+      toast("success", "Mood saved: +3 points", score <= 2 ? "Thanks for sharing. The assistant has a suggestion for you." : "Thanks for checking in.");
+      if (score <= 2) socket?.send({ type: "tip", reason: "mood" });
       setScore(null);
       setNote("");
       load();

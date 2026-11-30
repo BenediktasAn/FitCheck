@@ -11,8 +11,8 @@ export async function callMl<T>(path: string, body: unknown, timeoutMs = 5000): 
       signal: AbortSignal.timeout(timeoutMs)
     });
   } catch {
-    throw new HttpError(503, "The presence service is unavailable right now");
+    throw new HttpError(503, "The ML service is unavailable right now");
   }
-  if (!response.ok) throw new HttpError(502, "The presence service returned an error");
+  if (!response.ok) throw new HttpError(502, "The ML service returned an error");
   return (await response.json()) as T;
 }

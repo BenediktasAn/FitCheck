@@ -176,8 +176,8 @@ export function SettingsPage() {
           <span>Allow the camera to detect if I'm at my desk (fallback only)</span>
         </label>
         <p className="muted small">
-          Camera frames are never stored. They are checked in memory and deleted right away. Only "present" or "away" is saved. Mood notes are
-          encrypted. All your logs are deleted automatically after 90 days.
+          Camera frames are never stored. They are checked in memory and deleted right away. Only "present" or "away" is saved. Mood notes and
+          assistant chats are encrypted. All your logs are deleted automatically after 90 days.
         </p>
         <div className="row">
           <button className="btn" onClick={() => void exportData()}>

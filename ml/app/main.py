@@ -1,8 +1,8 @@
 from fastapi import Depends, FastAPI, Header, HTTPException
 
 from .config import get_settings
-from .schemas import PresenceRequest, TaskAccepted
-from .worker import presence_task
+from .schemas import ChatRequest, PresenceRequest, TaskAccepted
+from .worker import chat_task, presence_task
 
 app = FastAPI(title="FitCheck ML Service", version="1.0.0")
 
@@ -13,8 +13,14 @@ def require_internal(x_internal_token: str = Header(default="")) -> None:
 
 
 @app.get("/health")
-def health() -> dict[str, str]:
-    return {"status": "ok"}
+def health() -> dict[str, object]:
+    return {"status": "ok", "llm": get_settings().llm_enabled}
+
+
+@app.post("/chat", response_model=TaskAccepted, status_code=202, dependencies=[Depends(require_internal)])
+def enqueue_chat(req: ChatRequest) -> TaskAccepted:
+    result = chat_task.delay(req.model_dump())
+    return TaskAccepted(task_id=result.id)
 
 
 @app.post("/presence", response_model=TaskAccepted, status_code=202, dependencies=[Depends(require_internal)])

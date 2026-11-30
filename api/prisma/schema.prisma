@@ -27,11 +27,28 @@ enum ActivityKind {
   STANDING
 }
 
+enum ChatRole {
+  user
+  assistant
+}
+
+model Team {
+  id        String   @id @default(uuid())
+  name      String
+  joinCode  String   @unique @map("join_code")
+  createdAt DateTime @default(now()) @map("created_at")
+  members   User[]
+
+  @@map("teams")
+}
+
 model User {
   id                   String          @id @default(uuid())
   email                String          @unique
   passwordHash         String          @map("password_hash")
   displayName          String          @map("display_name")
+  teamId               String?         @map("team_id")
+  team                 Team?           @relation(fields: [teamId], references: [id], onDelete: SetNull)
   workMinutes          Int             @default(50) @map("work_minutes")
   breakMinutes         Int             @default(10) @map("break_minutes")
   slouchThresholdCm    Int             @default(45) @map("slouch_threshold_cm")
@@ -50,6 +67,7 @@ model User {
   presenceEvents       PresenceEvent[]
   activities           ActivityLog[]
   badges               UserBadge[]
+  chatMessages         ChatMessage[]
   reports              WeeklyReport[]
 
   @@map("users")
@@ -137,14 +155,26 @@ model UserBadge {
   @@map("user_badges")
 }
 
+model ChatMessage {
+  id         String   @id @default(uuid())
+  userId     String   @map("user_id")
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role       ChatRole
+  contentEnc String   @map("content_enc")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([userId, createdAt])
+  @@map("chat_messages")
+}
+
 model WeeklyReport {
-  id        String   @id @default(uuid())
-  userId    String   @map("user_id")
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  weekStart DateTime @map("week_start") @db.Date
+  id        String    @id @default(uuid())
+  userId    String    @map("user_id")
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  weekStart DateTime  @map("week_start") @db.Date
   data      Json
   emailedAt DateTime? @map("emailed_at")
-  createdAt DateTime @default(now()) @map("created_at")
+  createdAt DateTime  @default(now()) @map("created_at")
 
   @@unique([userId, weekStart])
   @@map("weekly_reports")

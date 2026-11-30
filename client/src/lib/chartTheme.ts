@@ -1,14 +1,14 @@
 export const CHART = {
-  active: "#3366cc",
-  idle: "#999999",
-  slouch: "#dc3912",
-  mood: "#990099",
-  distance: "#0099c6",
-  hydration: "#3366cc",
-  breaks: "#ff9900",
-  standing: "#109618",
-  grid: "#dddddd",
-  axis: "#555555"
+  active: "#2f6b4f",
+  idle: "#a7b0aa",
+  slouch: "#c0563f",
+  mood: "#6d5a96",
+  distance: "#3b6e99",
+  hydration: "#3b6e99",
+  breaks: "#d29a3a",
+  standing: "#7fa58b",
+  grid: "#ebe8e1",
+  axis: "#6b7570"
 };
 
-export const axisProps = { stroke: CHART.axis, fontSize: 11 } as const;
+export const axisProps = { stroke: CHART.axis, fontSize: 12, tickLine: false, axisLine: false } as const;

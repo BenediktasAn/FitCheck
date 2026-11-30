@@ -22,6 +22,7 @@ export function toUserDto(user: User): UserDto {
     id: user.id,
     email: user.email,
     displayName: user.displayName,
+    teamId: user.teamId,
     createdAt: user.createdAt.toISOString(),
     settings: toSettings(user)
   };

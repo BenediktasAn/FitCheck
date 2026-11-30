@@ -15,6 +15,8 @@ import { activitiesRouter, gamificationRouter } from "./modules/gamification/rou
 import { dashboardRouter } from "./modules/analytics/routes.js";
 import { reportsRouter } from "./modules/reports/routes.js";
 import { accountRouter } from "./modules/account/routes.js";
+import { chatRouter } from "./modules/chat/routes.js";
+import { teamsRouter } from "./modules/teams/routes.js";
 
 export function createApp() {
   const app = express();
@@ -48,6 +50,8 @@ export function createApp() {
   secured.use("/dashboard", dashboardRouter);
   secured.use("/reports", reportsRouter);
   secured.use("/account", accountRouter);
+  secured.use("/chat", chatRouter);
+  secured.use("/teams", teamsRouter);
   api.use(secured);
 
   app.use("/api", api);

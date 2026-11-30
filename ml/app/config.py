@@ -12,7 +12,17 @@ class Settings(BaseSettings):
     redis_url: str = "redis://127.0.0.1:6379/0"
     database_url: str = ""
     internal_service_token: str = "internal-test-token"
+    llm_base_url: str = "https://api.groq.com/openai/v1"
+    llm_api_key: str = ""
+    llm_model: str = "openai/gpt-oss-120b"
+    llm_reasoning_effort: str = "low"
+    llm_max_tokens: int = 600
+    llm_timeout_seconds: float = 20.0
     retention_days: int = 90
+
+    @property
+    def llm_enabled(self) -> bool:
+        return bool(self.llm_base_url and self.llm_model and self.llm_api_key)
 
     @property
     def psycopg_url(self) -> str:

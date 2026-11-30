@@ -7,6 +7,7 @@ RETAINED_TABLES = {
     "sensor_events": "occurred_at",
     "presence_events": "occurred_at",
     "activity_logs": "created_at",
+    "chat_messages": "created_at",
     "work_sessions": "started_at",
     "weekly_reports": "created_at",
 }

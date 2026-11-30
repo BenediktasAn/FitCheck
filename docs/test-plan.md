@@ -7,11 +7,11 @@ Run with `npm test`.
 | Suite | Location | Covers |
 |-------|----------|--------|
 | Detection | `shared/test/detection.test.ts` | Serial parsing, median filter, slouch timing, presence grace period, session clock and break logic |
-| API logic | `api/test/logic.test.ts` | Streaks, badge rules, daily aggregation, report highlights, timezone handling |
+| API logic | `api/test/logic.test.ts` | Streaks, badge rules, daily aggregation, report highlights, timezone handling, team anonymisation |
 | API HTTP | `api/test/http.test.ts` | Authentication guard, input validation, error handling, settings limits |
 | Crypto | `api/test/crypto.test.ts` | AES-GCM round trip, random IVs, tamper detection |
 | Client | `client/test/format.test.ts` | Duration formatting |
-| ML | `ml/tests/` | Face detection on empty frames, image validation, internal auth |
+| ML | `ml/tests/` | Assistant tips, crisis handling, language model call and fallback, face detection on empty frames, image validation, internal auth |
 
 ## Sensor bench test (FR4)
 
@@ -27,7 +27,7 @@ Run with `npm test`.
 1. Start a session with the sensor connected.
 2. Unplug the USB cable.
 3. Within 5 s, the "Slouch detection paused" banner and a notification appear.
-4. The session timer keeps running, and mood and logging still work.
+4. The session timer keeps running, and mood, assistant and logging still work.
 5. Plug the sensor back in and press Reconnect. Detection resumes.
 
 ## Break reminder test (FR3)
@@ -52,3 +52,33 @@ Insert rows with old timestamps, run `celery -A app.worker.celery_app call fitch
 
 - **Chrome and Edge (desktop):** every feature, including the sensor.
 - **Firefox and Safari:** every feature except the sensor. The session page explains that the sensor needs Chrome or Edge.
+
+## Assistant test (FR5)
+
+1. Ask "my neck hurts". A neck-related reply appears.
+2. Log a mood of 1 or 2. A supportive tip appears on the Assistant page.
+3. Take a break from the reminder popup. A break idea appears.
+4. Write a message mentioning self-harm. The fixed safety reply with crisis line information appears.
+5. Without `LLM_API_KEY`, all of the above still work with built-in tips.
+
+## Team insights test
+
+1. Create a team and check that insights are hidden while it has fewer than 3 members.
+2. Join with two more accounts using the invite code. Daily averages appear.
+3. Check that daily mood is hidden on days with fewer than 3 mood check-ins.
+4. When the last member leaves, the team is deleted.
+
+## Load test
+
+Run `npm run test:load` with the app running and the API started with `AUTH_RATE_LIMIT=1000`. Pass criteria: no failed requests and a 95th percentile under 500 ms.
+
+| Date | Users | Duration | Requests | Throughput | Errors | Worst p95 | Result |
+|------|-------|----------|----------|------------|--------|-----------|--------|
+| 2026-11-30 | 20 | 30 s | 21,538 | 714 req/s | 0 | 73 ms | Pass |
+
+Sign-up and account deletion took about 5 s each under this load, because password hashing is deliberately slow (bcrypt cost 12) and all 20 accounts were created at the same moment.
+
+## Backup test
+
+1. Run `npm run db:backup` and check that a file appears in `backups/`.
+2. Run `npm run db:restore -- backups/<file>` and check that the data is intact.

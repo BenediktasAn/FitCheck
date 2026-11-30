@@ -57,6 +57,8 @@ const FLUSH_MS = 15000;
 const SNOOZE_MS = 5 * 60 * 1000;
 const AUTO_STOP_AWAY_SEC = 30 * 60;
 const CAMERA_STALE_MS = 30000;
+const SLOUCH_TIP_WINDOW_MS = 30 * 60 * 1000;
+const SLOUCH_TIP_COUNT = 3;
 
 const TrackerContext = createContext<TrackerValue | null>(null);
 
@@ -103,6 +105,10 @@ export function TrackerProvider({ children }: { children: ReactNode }) {
   const cameraPresenceRef = useRef<{ present: boolean; at: number } | null>(null);
   const lastSampleRef = useRef(0);
   const lastSlouchAlertRef = useRef(0);
+  const slouchHistoryRef = useRef<number[]>([]);
+  const lastSlouchTipRef = useRef(0);
+  const socketRef = useRef(socket);
+  socketRef.current = socket;
   const breakNotifiedRef = useRef(false);
   const snoozeUntilRef = useRef(0);
   const startingRef = useRef(false);
@@ -227,6 +233,13 @@ export function TrackerProvider({ children }: { children: ReactNode }) {
           if (settingsRef.current.notificationsEnabled) {
             showBrowserNotification("Posture check", "You're sitting too close to the screen. Sit back and straighten up.", "slouch");
           }
+        }
+        const history = slouchHistoryRef.current.filter((t) => event.at - t < SLOUCH_TIP_WINDOW_MS);
+        history.push(event.at);
+        slouchHistoryRef.current = history;
+        if (history.length >= SLOUCH_TIP_COUNT && event.at - lastSlouchTipRef.current > SLOUCH_TIP_WINDOW_MS) {
+          lastSlouchTipRef.current = event.at;
+          socketRef.current?.send({ type: "tip", reason: "slouch" });
         }
       } else if (event.type === "slouch_end") {
         setSlouchSince(null);
@@ -353,6 +366,7 @@ export function TrackerProvider({ children }: { children: ReactNode }) {
     } catch (err) {
       if (!(err instanceof ApiError && err.status === 429)) toast("error", "Couldn't log the break", errorMessage(err));
     }
+    socketRef.current?.send({ type: "tip", reason: "break" });
   }, [toast]);
 
   const snoozeBreak = useCallback(() => {

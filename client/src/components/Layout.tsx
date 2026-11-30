@@ -9,8 +9,10 @@ const NAV = [
   { to: "/", label: "Dashboard", end: true },
   { to: "/session", label: "Work Session" },
   { to: "/mood", label: "Mood" },
+  { to: "/chat", label: "Assistant" },
   { to: "/rewards", label: "Rewards" },
   { to: "/reports", label: "Reports" },
+  { to: "/team", label: "Team" },
   { to: "/settings", label: "Settings" }
 ];
 
@@ -20,47 +22,56 @@ export function Layout() {
   const tracker = useTracker();
 
   const sensorText =
-    tracker.sensor.status === "connected" ? `${tracker.sensor.distanceCm ?? "-"} cm` : tracker.sensor.status === "lost" ? "paused" : "not connected";
+    tracker.sensor.status === "connected" ? `${tracker.sensor.distanceCm ?? "-"} cm` : tracker.sensor.status === "lost" ? "Paused" : "Not connected";
 
   return (
     <div className="page-wrap">
       <header className="header">
         <div className="header-inner">
-          <span className="site-title">FitCheck</span>
-          <span className="header-user">
-            Logged in as <strong>{user?.displayName}</strong> |{" "}
+          <NavLink to="/" className="site-title">
+            <span className="site-mark" aria-hidden />
+            FitCheck
+          </NavLink>
+          <nav className="menu">
+            {NAV.map((item) => (
+              <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => (isActive ? "active" : "")}>
+                {item.label}
+              </NavLink>
+            ))}
+          </nav>
+          <div className="header-user">
+            <span className="avatar">{user?.displayName.slice(0, 1).toUpperCase()}</span>
+            <span className="header-name">{user?.displayName}</span>
             <button className="link-btn" onClick={logout}>
               Log out
             </button>
-          </span>
+          </div>
         </div>
-        <nav className="menu">
-          {NAV.map((item) => (
-            <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => (isActive ? "active" : "")}>
-              {item.label}
-            </NavLink>
-          ))}
-        </nav>
       </header>
       <div className="statusbar">
-        <span>
-          Session:{" "}
-          {tracker.session ? (
-            <strong>
-              {tracker.present ? "working" : "away"} ({formatDuration(tracker.clock.activeSeconds)})
-            </strong>
-          ) : (
-            "none"
-          )}
-        </span>
-        <span>Sensor: {sensorText}</span>
-        <span>Server: {connected ? "connected" : "reconnecting..."}</span>
+        <div className="statusbar-inner">
+          <span>
+            <span className={`dot ${tracker.session ? (tracker.present ? "dot-live" : "dot-idle") : ""}`} />
+            Session:{" "}
+            {tracker.session ? (
+              <strong>
+                {tracker.present ? "Working" : "Away"} · {formatDuration(tracker.clock.activeSeconds)}
+              </strong>
+            ) : (
+              "Not started"
+            )}
+          </span>
+          <span>
+            Sensor: <strong>{sensorText}</strong>
+          </span>
+          <span className={connected ? "" : "status-warn"}>{connected ? "Connected" : "Reconnecting..."}</span>
+        </div>
       </div>
       <GlobalAlerts />
       <main className="content">
         <Outlet />
       </main>
-      <footer className="footer">FitCheck, Sejong University Software Engineering Project</footer>
+      <footer className="footer">FitCheck · Sejong University Software Engineering Project</footer>
     </div>
   );
 }

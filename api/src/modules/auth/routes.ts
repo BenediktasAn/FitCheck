@@ -26,7 +26,7 @@ const loginSchema = z.object({
 
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: process.env.NODE_ENV === "test" ? 1000 : 30,
+  limit: process.env.NODE_ENV === "test" ? 1000 : Number(process.env.AUTH_RATE_LIMIT ?? 30),
   standardHeaders: "draft-7",
   legacyHeaders: false
 });

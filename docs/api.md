@@ -55,16 +55,37 @@ Base path: `/api`. All endpoints except `auth/register`, `auth/login` and `healt
 | GET | `/reports` | Last 13 weekly reports |
 | POST | `/reports/generate` | `{ week: "current" \| "previous" }` |
 
+## Assistant
+
+| Method | Path | Notes |
+|--------|------|-------|
+| GET | `/chat/messages` | Last 50 messages, decrypted |
+| DELETE | `/chat/messages` | Clears the history |
+
+Messages are sent over the WebSocket (below), not over REST.
+
+## Teams
+
+| Method | Path | Body |
+|--------|------|------|
+| GET | `/teams/me` | |
+| POST | `/teams` | `{ name }` |
+| POST | `/teams/join` | `{ code }` (8 characters) |
+| POST | `/teams/leave` | |
+| GET | `/teams/me/insights` | Anonymous daily averages for the last 14 days, only when the team has at least 3 members |
+
 ## WebSocket: `/ws?token=<jwt>`
 
 Client to server:
 
 ```json
+{ "type": "chat", "text": "My neck hurts" }
+{ "type": "tip", "reason": "break" | "slouch" | "mood" | "manual" }
 { "type": "ping" }
 ```
 
-Server to client: `presence` (`present`, `at`), `badge` (`badge`), `pong`.
+Server to client: `chat.pending`, `chat.reply` (`message`), `chat.error` (`error`), `presence` (`present`, `at`), `badge` (`badge`), `pong`.
 
 ## Internal ML service
 
-`POST /presence` on the ML service needs the `x-internal-token` header and return `202 { task_id }`. Results come back through the Redis channel `fitcheck:events`.
+`POST /chat` and `POST /presence` on the ML service need the `x-internal-token` header and return `202 { task_id }`. Results come back through the Redis channel `fitcheck:events`.

@@ -3,6 +3,7 @@ import type {
   ActivityKind,
   ActivityResponse,
   AuthResponse,
+  ChatMessageDto,
   DashboardDto,
   GamificationDto,
   HeartbeatRequest,
@@ -12,6 +13,8 @@ import type {
   RegisterRequest,
   SensorEventInput,
   SessionSource,
+  TeamDto,
+  TeamInsightsDto,
   UserDto,
   UserSettings,
   WeeklyReportDto,
@@ -105,6 +108,15 @@ export const api = {
   dashboard: (days = 7) => request<DashboardDto>("GET", `/dashboard?days=${days}`),
   reports: () => request<WeeklyReportDto[]>("GET", "/reports"),
   generateReport: (week: "current" | "previous") => request<WeeklyReportDto>("POST", "/reports/generate", { week }),
+
+  chatHistory: () => request<ChatMessageDto[]>("GET", "/chat/messages"),
+  clearChat: () => request<void>("DELETE", "/chat/messages"),
+
+  myTeam: () => request<TeamDto | null>("GET", "/teams/me"),
+  createTeam: (name: string) => request<TeamDto>("POST", "/teams", { name }),
+  joinTeam: (code: string) => request<TeamDto>("POST", "/teams/join", { code }),
+  leaveTeam: () => request<void>("POST", "/teams/leave"),
+  teamInsights: () => request<TeamInsightsDto>("GET", "/teams/me/insights"),
 
   updateProfile: (displayName: string) => request<UserDto>("PATCH", "/account", { displayName }),
   exportData: () => request<unknown>("GET", "/account/export"),

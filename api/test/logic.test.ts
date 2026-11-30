@@ -113,3 +113,28 @@ describe("timezone-aware days", async () => {
     expect(startOfWeekLocal(new Date("2026-11-15T16:00:00Z"), 540).toISOString()).toBe("2026-11-15T15:00:00.000Z");
   });
 });
+
+describe("team anonymization", async () => {
+  const { anonymize } = await import("../src/modules/teams/insights.js");
+  const day = {
+    date: "2026-11-30",
+    activeMinutes: 300,
+    idleMinutes: 0,
+    averageMood: 3.5,
+    moodCount: 2,
+    slouchCount: 4,
+    slouchMinutes: 30,
+    averageDistanceCm: 55,
+    hydration: 6,
+    breaks: 9,
+    standing: 3
+  };
+  it("averages per member", () => {
+    const [d] = anonymize([day], 3);
+    expect(d).toMatchObject({ averageActiveMinutes: 100, averageSlouchMinutes: 10, averageBreaks: 3 });
+  });
+  it("hides mood when too few people checked in that day", () => {
+    expect(anonymize([day], 3)[0].averageMood).toBeNull();
+    expect(anonymize([{ ...day, moodCount: 3 }], 3)[0].averageMood).toBe(3.5);
+  });
+});

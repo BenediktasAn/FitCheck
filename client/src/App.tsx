@@ -12,6 +12,8 @@ import { MoodPage } from "./pages/MoodPage";
 import { RewardsPage } from "./pages/RewardsPage";
 import { ReportsPage } from "./pages/ReportsPage";
 import { SettingsPage } from "./pages/SettingsPage";
+import { ChatPage } from "./pages/ChatPage";
+import { TeamPage } from "./pages/TeamPage";
 
 function Protected() {
   const { user, loading } = useAuth();
@@ -47,6 +49,8 @@ export function App() {
               <Route path="mood" element={<MoodPage />} />
               <Route path="rewards" element={<RewardsPage />} />
               <Route path="reports" element={<ReportsPage />} />
+              <Route path="chat" element={<ChatPage />} />
+              <Route path="team" element={<TeamPage />} />
               <Route path="settings" element={<SettingsPage />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />

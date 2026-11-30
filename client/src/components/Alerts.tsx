@@ -41,6 +41,7 @@ export function GlobalAlerts() {
                 Remind me in 5 minutes
               </button>
             </div>
+            <p className="muted small">Taking a break also sends a break idea to the Assistant page.</p>
           </div>
         </div>
       )}

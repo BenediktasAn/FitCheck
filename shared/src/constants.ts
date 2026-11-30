@@ -55,5 +55,6 @@ export const BADGES = [
 
 export type BadgeCode = (typeof BADGES)[number]["code"];
 
+export const TEAM_MIN_MEMBERS = 3;
 export const RETENTION_DAYS = 90;
 export const SENSOR_SAMPLE_INTERVAL_SEC = 30;

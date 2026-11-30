@@ -8,14 +8,19 @@
     "client"
   ],
   "scripts": {
+    "start": "bash scripts/start.sh",
+    "start:lan": "bash scripts/start.sh --lan",
     "build": "npm run build -w shared && npm run build -w api && npm run build -w client",
     "test": "npm run build -w shared && npm test -w shared && npm test -w api && npm test -w client && npm run test:ml",
     "test:ml": "cd ml && .venv/bin/python -m pytest -q",
     "dev:api": "npm run build -w shared && npm run dev -w api",
     "dev:client": "npm run dev -w client",
     "dev:ml": "cd ml && .venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload",
-    "dev:worker": "cd ml && .venv/bin/celery -A app.worker.celery_app worker -B -Q celery,presence --loglevel=info",
+    "dev:worker": "cd ml && .venv/bin/celery -A app.worker.celery_app worker -B -Q celery,chat,presence --loglevel=info",
     "db:migrate": "npm run migrate -w api",
-    "typecheck": "npm run typecheck -w api && npm run typecheck -w client"
+    "typecheck": "npm run typecheck -w api && npm run typecheck -w client",
+    "db:backup": "bash deploy/backup.sh",
+    "db:restore": "bash deploy/restore.sh",
+    "test:load": "node scripts/loadtest.mjs"
   }
 }

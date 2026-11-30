@@ -1,6 +1,8 @@
 export type ActivityKind = "HYDRATION" | "BREAK" | "STANDING";
 export type SessionSource = "SENSOR" | "CAMERA" | "MANUAL";
 export type SensorEventKind = "READING" | "SLOUCH" | "CONNECT" | "DISCONNECT";
+export type ChatRole = "user" | "assistant";
+export type TipReason = "break" | "slouch" | "mood" | "manual";
 
 export interface UserSettings {
   workMinutes: number;
@@ -20,6 +22,7 @@ export interface UserDto {
   id: string;
   email: string;
   displayName: string;
+  teamId: string | null;
   createdAt: string;
   settings: UserSettings;
 }
@@ -152,9 +155,44 @@ export interface WeeklyReportDto {
   data: WeeklyReportData;
 }
 
-export type ClientSocketMessage = { type: "ping" };
+export interface ChatMessageDto {
+  id: string;
+  role: ChatRole;
+  content: string;
+  createdAt: string;
+}
+
+export interface TeamDto {
+  id: string;
+  name: string;
+  joinCode: string;
+  memberCount: number;
+}
+
+export interface TeamDayDto {
+  date: string;
+  averageMood: number | null;
+  averageActiveMinutes: number;
+  averageSlouchMinutes: number;
+  averageBreaks: number;
+}
+
+export interface TeamInsightsDto {
+  available: boolean;
+  minimumMembers: number;
+  memberCount: number;
+  days: TeamDayDto[];
+}
+
+export type ClientSocketMessage =
+  | { type: "chat"; text: string }
+  | { type: "tip"; reason: TipReason }
+  | { type: "ping" };
 
 export type ServerSocketMessage =
+  | { type: "chat.pending" }
+  | { type: "chat.reply"; message: ChatMessageDto }
+  | { type: "chat.error"; error: string }
   | { type: "presence"; present: boolean; at: string }
   | { type: "badge"; badge: BadgeDto }
   | { type: "pong" };
