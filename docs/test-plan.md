@@ -15,6 +15,15 @@ Run with `npm test`.
 
 ## Sensor bench test (FR4)
 
+Status: carried out with the HC-SR04 and the team firmware.
+
+| Real distance | Measured | Difference |
+|---------------|----------|------------|
+| 30 cm | | |
+| 50 cm | | |
+| 70 cm | | |
+
+
 | Step | Expected |
 |------|----------|
 | Place a flat board at 30, 50 and 70 cm | Readings within ±2 cm |

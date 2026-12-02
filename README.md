@@ -381,6 +381,7 @@ Then open **https://localhost**. By default the site is only reachable from the 
 | Camera presence fallback | `ml/app/presence.py`, `client/src/lib/camera.ts`, `api/src/modules/presence/routes.ts` |
 | Weekly reports and analytics | `api/src/modules/reports/`, `api/src/modules/analytics/` |
 | Data retention | `ml/app/retention.py` |
+| One-command start (local and Wi-Fi) | `scripts/start.sh`, `client/vite.config.ts` (host and HTTPS options) |
 | Tests | `ml/tests/__init__.py`, `ml/tests/test_api.py`, `ml/tests/test_presence.py` |
 | Documentation | `docs/architecture.md`, `docs/api.md` |
 
@@ -431,7 +432,7 @@ Then open **https://localhost**. By default the site is only reachable from the 
 | Load testing | `scripts/loadtest.mjs` |
 | Documentation | `docs/deployment.md` |
 
-The only planned item not delivered is deployment to a separate, permanently running server. The containers, Nginx, TLS and backups are ready for it and are tested locally.
+Deployment: FitCheck is hosted from an Arch Linux machine for every device on the same Wi-Fi with `npm run start:lan` (HTTPS, only the website exposed). The Docker setup (containers, Nginx with TLS, and the automatic backup service) is written but has not been run yet, and the CI pipeline runs once the code is pushed to GitHub.
 
 ### Further documentation
 
